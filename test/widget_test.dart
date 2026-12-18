@@ -348,4 +348,38 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Your past results'), findsOneWidget);
   });
+
+  testWidgets('A result can be deleted from History after confirming', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+
+    await openQuiz(tester, TestKind.disc);
+    await answerAll(tester, disc, (_) => 'Somewhat like me');
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('View past results'));
+    await tester.tap(find.text('View past results'));
+    await tester.pumpAndSettle();
+    expect(find.text('Aisyah'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Delete result'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete this result?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.text('Aisyah'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Delete result'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Result deleted.'), findsOneWidget);
+    expect(find.text('No results yet'), findsOneWidget);
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(jsonDecode(prefs.getString('local_results')!), isEmpty);
+  });
 }

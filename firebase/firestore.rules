@@ -46,7 +46,8 @@ service cloud.firestore {
       allow read: if isOwner(userId);
       allow create: if isOwner(userId)
         && isValidResult(request.resource.data, userId);
-      allow update, delete: if false;
+      allow delete: if isOwner(userId);
+      allow update: if false;
     }
   }
 }

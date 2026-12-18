@@ -13,6 +13,8 @@ abstract class ResultRepository {
   Future<ResultRecord> save(ResultRecord record);
 
   Future<List<ResultRecord>> list();
+
+  Future<void> delete(String id);
 }
 
 class FirestoreResultRepository implements ResultRepository {
@@ -62,6 +64,12 @@ class FirestoreResultRepository implements ResultRepository {
           }),
     ];
   }
+
+  @override
+  Future<void> delete(String id) async {
+    final userId = await _userId();
+    await _results(userId).doc(id).delete();
+  }
 }
 
 class LocalResultRepository implements ResultRepository {
@@ -93,6 +101,15 @@ class LocalResultRepository implements ResultRepository {
     final records = _read().map(ResultRecord.fromJson).toList()
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return records;
+  }
+
+  @override
+  Future<void> delete(String id) async {
+    final remaining = [
+      for (final item in _read())
+        if (item['id'] != id) item,
+    ];
+    await _prefs.setString(_key, jsonEncode(remaining));
   }
 }
 
