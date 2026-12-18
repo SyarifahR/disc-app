@@ -32,33 +32,41 @@ class GradientHeader extends StatelessWidget {
       ),
       padding: EdgeInsets.fromLTRB(
         AppSpacing.screenPadding,
-        topInset + AppSpacing.xxl,
+        topInset + AppSpacing.xl,
         AppSpacing.screenPadding,
-        AppSpacing.xxl,
+        AppSpacing.xl,
       ),
       child: ContentWidth(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
           children: [
             if (icon != null) ...[
               IconCircle(icon: icon!),
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(width: AppSpacing.lg),
             ],
-            Text(
-              title,
-              style: AppTextStyles.h1.copyWith(color: AppColors.textOnPrimary),
-            ),
-            if (subtitle != null) ...[
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                subtitle!,
-                style: AppTextStyles.body.copyWith(
-                  color: AppColors.textOnPrimary.withValues(
-                    alpha: AppColors.subtitleOnPrimaryOpacity,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: AppTextStyles.h1.copyWith(
+                      color: AppColors.textOnPrimary,
+                    ),
                   ),
-                ),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      subtitle!,
+                      style: AppTextStyles.bodySmall.copyWith(
+                        color: AppColors.textOnPrimary.withValues(
+                          alpha: AppColors.subtitleOnPrimaryOpacity,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
               ),
-            ],
+            ),
           ],
         ),
       ),

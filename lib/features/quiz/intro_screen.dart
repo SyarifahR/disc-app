@@ -62,63 +62,65 @@ class IntroScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            const GradientHeader(
-              icon: Symbols.psychology_rounded,
-              title: 'Discover your work style',
-              subtitle:
-                  'A short DISC quiz about how you like to work, '
-                  'communicate and make decisions.',
-            ),
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.screenPadding),
-              child: ContentWidth(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const AccentCard(
-                      icon: Symbols.timer_rounded,
-                      title: 'Takes about 5 minutes',
-                      text:
-                          'Pick the answer that sounds most like you at '
-                          'work. There are no right or wrong answers.',
-                    ),
-                    const SizedBox(height: AppSpacing.xl),
-                    Text('What is DISC?', style: AppTextStyles.h2),
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      'DISC is a simple model that describes four styles '
-                      'people show at work. Most people use all four, with '
-                      'one or two that feel most natural.',
-                      style: AppTextStyles.bodySmall.copyWith(
-                        color: AppColors.textSecondary,
+      body: Column(
+        children: [
+          const GradientHeader(
+            icon: Symbols.psychology_rounded,
+            title: 'Discover your work style',
+            subtitle:
+                'A short DISC quiz about how you like to work, '
+                'communicate and make decisions.',
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.screenPadding),
+                child: ContentWidth(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const AccentCard(
+                        icon: Symbols.timer_rounded,
+                        title: 'Takes about 5 minutes',
+                        text:
+                            'Pick the answer that sounds most like you at '
+                            'work. There are no right or wrong answers.',
                       ),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    AppCard(
-                      child: Column(
-                        children: [
-                          for (final (index, type) in _types.indexed) ...[
-                            if (index > 0)
-                              const Padding(
-                                padding: EdgeInsets.symmetric(
-                                  vertical: AppSpacing.md,
+                      const SizedBox(height: AppSpacing.xl),
+                      Text('What is DISC?', style: AppTextStyles.h2),
+                      const SizedBox(height: AppSpacing.sm),
+                      Text(
+                        'DISC is a simple model that describes four styles '
+                        'people show at work. Most people use all four, with '
+                        'one or two that feel most natural.',
+                        style: AppTextStyles.bodySmall.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      AppCard(
+                        child: Column(
+                          children: [
+                            for (final (index, type) in _types.indexed) ...[
+                              if (index > 0)
+                                const Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    vertical: AppSpacing.md,
+                                  ),
+                                  child: Divider(),
                                 ),
-                                child: Divider(),
-                              ),
-                            _DiscTypeRow(type: type),
+                              _DiscTypeRow(type: type),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
       bottomNavigationBar: SafeArea(
         minimum: const EdgeInsets.all(AppSpacing.screenPadding),
