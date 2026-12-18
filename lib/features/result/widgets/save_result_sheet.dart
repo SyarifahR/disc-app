@@ -5,33 +5,32 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
-import '../../../data/models/disc_scores.dart';
 import '../export/image_saver.dart';
 import '../export/result_image.dart';
-import 'result_share_card.dart';
 
 Future<void> showSaveResultSheet(
   BuildContext context, {
-  required DiscScores scores,
-  required int maxScore,
+  required Widget Function(DateTime date) cardBuilder,
+  String filePrefix = 'disc-result',
 }) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (_) => SaveResultSheet(scores: scores, maxScore: maxScore),
+    builder: (_) =>
+        SaveResultSheet(cardBuilder: cardBuilder, filePrefix: filePrefix),
   );
 }
 
 class SaveResultSheet extends StatefulWidget {
   const SaveResultSheet({
     super.key,
-    required this.scores,
-    required this.maxScore,
+    required this.cardBuilder,
+    this.filePrefix = 'disc-result',
   });
 
-  final DiscScores scores;
-  final int maxScore;
+  final Widget Function(DateTime date) cardBuilder;
+  final String filePrefix;
 
   @override
   State<SaveResultSheet> createState() => _SaveResultSheetState();
@@ -48,7 +47,10 @@ class _SaveResultSheetState extends State<SaveResultSheet> {
     setState(() => _busy = true);
     try {
       final bytes = await captureAsPng(_cardKey);
-      final outcome = await saveResultImage(bytes, resultFileName(_date));
+      final outcome = await saveResultImage(
+        bytes,
+        resultFileName(_date, prefix: widget.filePrefix),
+      );
       if (outcome == SaveOutcome.dismissed) return;
       navigator.pop();
       if (outcome == SaveOutcome.downloaded) {
@@ -107,11 +109,7 @@ class _SaveResultSheetState extends State<SaveResultSheet> {
                     child: FittedBox(
                       child: RepaintBoundary(
                         key: _cardKey,
-                        child: ResultShareCard(
-                          scores: widget.scores,
-                          maxScore: widget.maxScore,
-                          date: _date,
-                        ),
+                        child: widget.cardBuilder(_date),
                       ),
                     ),
                   ),

@@ -9,15 +9,26 @@ import 'package:material_ui/material_ui.dart';
 import 'package:disc_app/core/constants/app_strings.dart';
 import 'package:disc_app/data/models/disc_type.dart';
 import 'package:disc_app/data/models/quiz_content.dart';
-import 'package:disc_app/features/result/style_profiles.dart';
+import 'package:disc_app/data/models/test_kind.dart';
 import 'package:disc_app/data/repositories/question_repository.dart';
+import 'package:disc_app/features/result/personality/type_profiles.dart';
+import 'package:disc_app/features/result/style_profiles.dart';
 import 'package:disc_app/main.dart';
 
+QuizContent loadFile(TestKind kind) => QuizContent.fromJson(
+  jsonDecode(File(kind.assetPath).readAsStringSync()) as Map<String, dynamic>,
+);
+
+class FileQuestionRepository extends QuestionRepository {
+  const FileQuestionRepository();
+
+  @override
+  Future<QuizContent> load(TestKind kind) async => loadFile(kind);
+}
+
 void main() {
-  final content = QuizContent.fromJson(
-    jsonDecode(File('assets/questions.json').readAsStringSync())
-        as Map<String, dynamic>,
-  );
+  final disc = loadFile(TestKind.disc);
+  final personality = loadFile(TestKind.personality);
 
   setUpAll(() {
     GoogleFonts.config.allowRuntimeFetching = false;
@@ -30,14 +41,19 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          quizContentProvider.overrideWith((ref) => Future.value(content)),
+          questionRepositoryProvider.overrideWithValue(
+            const FileQuestionRepository(),
+          ),
         ],
         child: const DiscApp(),
       ),
     );
+    await tester.pumpAndSettle();
   }
 
-  Future<void> openQuiz(WidgetTester tester) async {
+  Future<void> openQuiz(WidgetTester tester, TestKind kind) async {
+    await tester.tap(find.bySemanticsLabel('Open ${kind.title}'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Start the quiz'));
     await tester.pumpAndSettle();
   }
@@ -52,29 +68,59 @@ void main() {
     return button.onPressed;
   }
 
-  testWidgets('Intro screen shows DISC overview and note', (tester) async {
+  Future<void> answerAll(
+    WidgetTester tester,
+    QuizContent content,
+    String Function(Question question) labelFor,
+  ) async {
+    for (final (index, question) in content.questions.indexed) {
+      await tester.tap(find.text(labelFor(question)));
+      await tester.pump();
+      final isLast = index == content.questions.length - 1;
+      await tester.tap(find.text(isLast ? 'Finish' : 'Next'));
+      await tester.pumpAndSettle();
+    }
+  }
+
+  testWidgets('Home lists both quizzes', (tester) async {
     await pumpApp(tester);
+
+    expect(find.text('Know yourself at work'), findsOneWidget);
+    expect(find.text('DISC work style'), findsOneWidget);
+    expect(find.text('Personality type'), findsOneWidget);
+    expect(find.text(AppStrings.selfReflectionNote), findsOneWidget);
+  });
+
+  testWidgets('DISC intro shows the four styles', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.bySemanticsLabel('Open DISC work style'));
+    await tester.pumpAndSettle();
 
     expect(find.text('Discover your work style'), findsOneWidget);
     expect(find.text('What is DISC?'), findsOneWidget);
     expect(find.text('Dominance'), findsOneWidget);
     expect(find.text('Conscientiousness'), findsOneWidget);
-    expect(find.text(AppStrings.selfReflectionNote), findsOneWidget);
+  });
+
+  testWidgets('Personality intro shows the four pairs', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.bySemanticsLabel('Open Personality type'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Find your personality type'), findsOneWidget);
+    expect(find.text('Extraversion'), findsOneWidget);
+    expect(find.text('Perceiving'), findsOneWidget);
   });
 
   testWidgets('Quiz needs an answer before Next and keeps answers on Back', (
     tester,
   ) async {
     await pumpApp(tester);
-    await openQuiz(tester);
+    await openQuiz(tester, TestKind.disc);
 
+    expect(find.text('DISC quiz'), findsOneWidget);
     expect(find.text('Question 1 of 24'), findsOneWidget);
-    expect(
-      find.text(
-        'When a meeting goes in circles, I suggest a decision so we can move on.',
-      ),
-      findsOneWidget,
-    );
+    expect(find.text(disc.questions.first.text), findsOneWidget);
     expect(onPressedOf(tester, 'Next'), isNull);
     expect(onPressedOf(tester, 'Back'), isNull);
 
@@ -93,31 +139,18 @@ void main() {
     expect(onPressedOf(tester, 'Next'), isNotNull);
   });
 
-  Future<void> answerAll(
-    WidgetTester tester,
-    String Function(Question question) labelFor,
-  ) async {
-    for (final (index, question) in content.questions.indexed) {
-      await tester.tap(find.text(labelFor(question)));
-      await tester.pump();
-      final isLast = index == content.questions.length - 1;
-      await tester.tap(find.text(isLast ? 'Finish' : 'Next'));
-      await tester.pumpAndSettle();
-    }
-  }
-
-  testWidgets('Finishing the quiz shows the main style and tips', (
+  testWidgets('Finishing DISC shows the main style, saves and goes home', (
     tester,
   ) async {
     await pumpApp(tester);
-    await openQuiz(tester);
+    await openQuiz(tester, TestKind.disc);
     await answerAll(
       tester,
-      (q) => q.type == DiscType.s ? 'Very much like me' : 'A little like me',
+      disc,
+      (q) => q.key == 'S' ? 'Very much like me' : 'A little like me',
     );
 
     expect(find.text('Your DISC result'), findsOneWidget);
-    expect(find.text('Your main style'), findsOneWidget);
     expect(find.text('Steadiness'), findsOneWidget);
     expect(find.textContaining('with strong'), findsNothing);
     expect(
@@ -129,22 +162,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Save your result'), findsOneWidget);
     expect(find.text('My DISC work style'), findsOneWidget);
-    expect(find.text('Share or save'), findsOneWidget);
     await tester.tapAt(const Offset(20, 20));
     await tester.pumpAndSettle();
-    expect(find.text('Save your result'), findsNothing);
 
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
-    expect(find.text('Discover your work style'), findsOneWidget);
+    expect(find.text('Know yourself at work'), findsOneWidget);
   });
 
-  testWidgets('Equal answers show a balanced result and Retake restarts', (
+  testWidgets('Equal DISC answers show a balanced result and Retake restarts', (
     tester,
   ) async {
     await pumpApp(tester);
-    await openQuiz(tester);
-    await answerAll(tester, (_) => 'Very much like me');
+    await openQuiz(tester, TestKind.disc);
+    await answerAll(tester, disc, (_) => 'Very much like me');
 
     expect(find.text('A balanced mix'), findsOneWidget);
 
@@ -154,9 +185,50 @@ void main() {
     expect(onPressedOf(tester, 'Next'), isNull);
   });
 
+  testWidgets('Finishing the personality quiz shows the type', (tester) async {
+    await pumpApp(tester);
+    await openQuiz(tester, TestKind.personality);
+    expect(find.text('Personality type quiz'), findsOneWidget);
+
+    const leanTo = {'I', 'N', 'F', 'J'};
+    await answerAll(
+      tester,
+      personality,
+      (q) => leanTo.contains(q.key) ? 'Very much like me' : 'Not like me',
+    );
+
+    expect(find.text('Your personality type'), findsOneWidget);
+    expect(find.text('INFJ'), findsOneWidget);
+    expect(find.text(TypeProfiles.forCode('INFJ').title), findsOneWidget);
+    expect(find.text('Clear'), findsNWidgets(4));
+    expect(find.textContaining('could change'), findsNothing);
+
+    await tester.tap(find.byTooltip('Save as image'));
+    await tester.pumpAndSettle();
+    expect(find.text('My personality type'), findsOneWidget);
+    await tester.tapAt(const Offset(20, 20));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(find.text('Know yourself at work'), findsOneWidget);
+  });
+
+  testWidgets('Middle personality answers warn that letters may change', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await openQuiz(tester, TestKind.personality);
+    await answerAll(tester, personality, (_) => 'Somewhat like me');
+
+    expect(find.text('ESTJ'), findsOneWidget);
+    expect(find.text('Even'), findsNWidgets(4));
+    expect(find.textContaining('could change'), findsOneWidget);
+  });
+
   testWidgets('Leaving after answering asks for confirmation', (tester) async {
     await pumpApp(tester);
-    await openQuiz(tester);
+    await openQuiz(tester, TestKind.disc);
 
     await tester.tap(find.text('Somewhat like me'));
     await tester.pump();

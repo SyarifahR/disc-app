@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "prompt": "How much does this sound like you at work?",
+  "scale": {
+    "min": 1,
+    "max": 5,
+    "labels": [
+      "Not like me",
+      "A little like me",
+      "Somewhat like me",
+      "Mostly like me",
+      "Very much like me"
+    ]
+  },
+  "questions": [
+    { "id": 1, "key": "E", "text": "After a day full of meetings, I still feel energised." },
+    { "id": 2, "key": "S", "text": "I trust facts and past experience more than hunches." },
+    { "id": 3, "key": "T", "text": "When I make a decision, I look at logic and facts first." },
+    { "id": 4, "key": "J", "text": "I like to finish my work well before the deadline." },
+    { "id": 5, "key": "I", "text": "I need some quiet time alone after working with a big group." },
+    { "id": 6, "key": "N", "text": "I often spot patterns and links that others miss." },
+    { "id": 7, "key": "F", "text": "Before I decide, I think about how it will affect the people involved." },
+    { "id": 8, "key": "P", "text": "I prefer to keep my options open rather than fix a plan early." },
+    { "id": 9, "key": "E", "text": "I think best when I talk ideas through with others." },
+    { "id": 10, "key": "N", "text": "Future possibilities excite me more than today's details." },
+    { "id": 11, "key": "T", "text": "I give honest feedback, even when it may be hard to hear." },
+    { "id": 12, "key": "P", "text": "I happily switch tasks when something more interesting comes up." },
+    { "id": 13, "key": "I", "text": "I like to think things through on my own before I share them." },
+    { "id": 14, "key": "S", "text": "I like clear, step-by-step instructions when I start a new task." },
+    { "id": 15, "key": "F", "text": "Keeping a good mood in the team matters a lot to me." },
+    { "id": 16, "key": "J", "text": "I feel calmer once a decision is made and settled." },
+    { "id": 17, "key": "E", "text": "I enjoy starting a chat with colleagues I don't know yet." },
+    { "id": 18, "key": "S", "text": "I pay close attention to the practical details of my work." },
+    { "id": 19, "key": "F", "text": "I put myself in a colleague's shoes before I respond to them." },
+    { "id": 20, "key": "J", "text": "I keep a to-do list and enjoy ticking items off." },
+    { "id": 21, "key": "I", "text": "I prefer working closely with a few people over meeting lots of new ones." },
+    { "id": 22, "key": "N", "text": "I enjoy finding new ways to do things, even when the old way works." },
+    { "id": 23, "key": "T", "text": "To me, being fair means applying the same rules to everyone." },
+    { "id": 24, "key": "P", "text": "I do some of my best work under pressure, close to a deadline." }
+  ]
+}

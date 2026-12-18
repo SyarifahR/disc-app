@@ -7,11 +7,11 @@ import 'package:disc_app/features/result/style_profiles.dart';
 
 void main() {
   const questions = [
-    Question(id: 1, type: DiscType.d, text: 'd1'),
-    Question(id: 2, type: DiscType.d, text: 'd2'),
-    Question(id: 3, type: DiscType.i, text: 'i1'),
-    Question(id: 4, type: DiscType.s, text: 's1'),
-    Question(id: 5, type: DiscType.c, text: 'c1'),
+    Question(id: 1, key: 'D', text: 'd1'),
+    Question(id: 2, key: 'D', text: 'd2'),
+    Question(id: 3, key: 'I', text: 'i1'),
+    Question(id: 4, key: 'S', text: 's1'),
+    Question(id: 5, key: 'C', text: 'c1'),
   ];
 
   test('adds answers per DISC type', () {

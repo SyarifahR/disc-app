@@ -35,13 +35,25 @@ class DiscScores {
     for (final question in questions) {
       final answer = answers[question.id];
       if (answer != null) {
-        totals[question.type] = totals[question.type]! + answer;
+        final type = DiscType.fromLetter(question.key);
+        totals[type] = totals[type]! + answer;
       }
     }
     return DiscScores(totals);
   }
 
   static const int blendMargin = 2;
+
+  static int maxScoreFor(QuizContent content) {
+    var max = 0;
+    for (final type in DiscType.values) {
+      final count = content.questions
+          .where((q) => DiscType.fromLetter(q.key) == type)
+          .length;
+      if (count * content.scale.max > max) max = count * content.scale.max;
+    }
+    return max;
+  }
 
   final Map<DiscType, int> values;
 

@@ -24,9 +24,9 @@ const List<String> _months = [
 String formatResultDate(DateTime date) =>
     '${date.day} ${_months[date.month - 1]} ${date.year}';
 
-String resultFileName(DateTime date) {
+String resultFileName(DateTime date, {String prefix = 'disc-result'}) {
   String two(int value) => value.toString().padLeft(2, '0');
-  return 'disc-result-${date.year}-${two(date.month)}-${two(date.day)}.png';
+  return '$prefix-${date.year}-${two(date.month)}-${two(date.day)}.png';
 }
 
 Future<Uint8List> captureAsPng(GlobalKey boundaryKey) async {

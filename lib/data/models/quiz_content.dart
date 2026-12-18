@@ -1,18 +1,16 @@
-import 'disc_type.dart';
-
 class Question {
-  const Question({required this.id, required this.type, required this.text});
+  const Question({required this.id, required this.key, required this.text});
 
   factory Question.fromJson(Map<String, dynamic> json) {
     return Question(
       id: json['id'] as int,
-      type: DiscType.fromLetter(json['type'] as String),
+      key: json['key'] as String,
       text: json['text'] as String,
     );
   }
 
   final int id;
-  final DiscType type;
+  final String key;
   final String text;
 }
 

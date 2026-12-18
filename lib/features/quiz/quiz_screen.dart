@@ -7,22 +7,26 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/widgets/content_width.dart';
 import '../../data/models/disc_scores.dart';
-import '../../data/models/disc_type.dart';
+import '../../data/models/personality_scores.dart';
 import '../../data/models/quiz_content.dart';
+import '../../data/models/test_kind.dart';
 import '../../data/repositories/question_repository.dart';
-import '../result/result_screen.dart';
+import '../result/disc_result_screen.dart';
+import '../result/personality/personality_result_screen.dart';
 import 'quiz_controller.dart';
 import 'widgets/answer_option.dart';
 
 class QuizScreen extends ConsumerWidget {
-  const QuizScreen({super.key});
+  const QuizScreen({super.key, required this.kind});
+
+  final TestKind kind;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final content = ref.watch(quizContentProvider);
+    final content = ref.watch(quizContentProvider(kind));
 
     return content.when(
-      data: (data) => _QuizView(content: data),
+      data: (data) => _QuizView(kind: kind, content: data),
       loading: () =>
           const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (error, _) => Scaffold(
@@ -39,7 +43,7 @@ class QuizScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 FilledButton(
-                  onPressed: () => ref.invalidate(quizContentProvider),
+                  onPressed: () => ref.invalidate(quizContentProvider(kind)),
                   child: const Text('Try again'),
                 ),
               ],
@@ -52,8 +56,9 @@ class QuizScreen extends ConsumerWidget {
 }
 
 class _QuizView extends ConsumerWidget {
-  const _QuizView({required this.content});
+  const _QuizView({required this.kind, required this.content});
 
+  final TestKind kind;
   final QuizContent content;
 
   Future<bool> _confirmLeave(BuildContext context) async {
@@ -81,22 +86,25 @@ class _QuizView extends ConsumerWidget {
   }
 
   void _finish(BuildContext context, QuizState quiz) {
-    final scores = DiscScores.fromAnswers(content.questions, quiz.answers);
-    final maxScore = [
-      for (final type in DiscType.values)
-        content.questions.where((q) => q.type == type).length *
-            content.scale.max,
-    ].reduce((a, b) => a > b ? a : b);
-
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(
-        builder: (_) => ResultScreen(
-          scores: scores,
-          maxScore: maxScore,
-          questionCount: content.questions.length,
-        ),
+    final questionCount = content.questions.length;
+    final Widget result = switch (kind) {
+      TestKind.disc => DiscResultScreen(
+        scores: DiscScores.fromAnswers(content.questions, quiz.answers),
+        maxScore: DiscScores.maxScoreFor(content),
+        questionCount: questionCount,
       ),
-    );
+      TestKind.personality => PersonalityResultScreen(
+        scores: PersonalityScores.fromAnswers(
+          content.questions,
+          quiz.answers,
+          content.scale,
+        ),
+        questionCount: questionCount,
+      ),
+    };
+
+    Navigator.of(context)
+        .pushReplacement(MaterialPageRoute<void>(builder: (_) => result));
   }
 
   @override
@@ -121,6 +129,7 @@ class _QuizView extends ConsumerWidget {
             _QuizHeader(
               index: quiz.index,
               total: total,
+              label: kind.quizLabel,
               onClose: () => Navigator.of(context).maybePop(),
             ),
             _QuestionPanel(
@@ -198,11 +207,13 @@ class _QuizHeader extends StatelessWidget {
   const _QuizHeader({
     required this.index,
     required this.total,
+    required this.label,
     required this.onClose,
   });
 
   final int index;
   final int total;
+  final String label;
   final VoidCallback onClose;
 
   @override
@@ -243,7 +254,7 @@ class _QuizHeader extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'DISC quiz',
+                    label,
                     style: AppTextStyles.caption.copyWith(color: subtle),
                   ),
                   Text(
