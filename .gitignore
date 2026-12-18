@@ -51,4 +51,4 @@ CLAUDE.md
 env.json
 .env
 .env.*
-.claude/settings.local.json
+.claude/
