@@ -20,6 +20,9 @@ abstract final class FirebaseConfig {
     'FIREBASE_IOS_API_KEY',
   );
   static const String _iosAppId = String.fromEnvironment('FIREBASE_IOS_APP_ID');
+  static const String recaptchaSiteKey = String.fromEnvironment(
+    'FIREBASE_RECAPTCHA_SITE_KEY',
+  );
   static const String iosBundleId = 'my.norsyarifah.discApp';
 
   static bool get _isAndroid =>
@@ -42,6 +45,8 @@ abstract final class FirebaseConfig {
         : '';
     return platformKey.isNotEmpty ? platformKey : _apiKey;
   }
+
+  static bool get usesAppCheck => kIsWeb && recaptchaSiteKey.isNotEmpty;
 
   static bool get isConfigured =>
       (kIsWeb || _isAndroid || _isIos) &&

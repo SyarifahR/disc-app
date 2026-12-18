@@ -30,7 +30,7 @@ All questions, type titles and descriptions were written from scratch for this a
 | --- | --- |
 | Framework | Flutter 3.50 (stable), Dart 3.14 |
 | State management | Riverpod 3 |
-| Backend | Firebase: anonymous Authentication and Cloud Firestore, protected by security rules |
+| Backend | Firebase: anonymous Authentication and Cloud Firestore, protected by security rules; App Check with Fraud Defense (reCAPTCHA Enterprise) on the web |
 | Charts | fl_chart |
 | Sharing | share_plus (Android and iOS), Web Share API (mobile browsers) |
 | Local storage | shared_preferences |
@@ -65,6 +65,7 @@ flutter run
 2. Paste the contents of `firebase/firestore.rules` into **Firestore → Rules** and publish.
 3. Register a Web app (and an Android or iOS app if needed) in Project settings.
 4. Copy `env.example.json` to `env.json` and fill in the values from Firebase. `env.json` is ignored by git.
+   Optional: for App Check on the web, create a Fraud Defense (reCAPTCHA Enterprise) website key, register it for the web app under **App Check**, and put it in `FIREBASE_RECAPTCHA_SITE_KEY`. Leave it empty to skip App Check.
 5. Run:
 
 ```bash
