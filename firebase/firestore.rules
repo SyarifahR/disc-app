@@ -1,0 +1,52 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function isScore(value, low, high) {
+      return value is int && value >= low && value <= high;
+    }
+
+    function isDisc(d) {
+      return d.test_type == 'disc'
+        && d.keys().hasOnly(['name', 'test_type', 'dominant_type', 'user_id',
+                             'created_at', 'score_d', 'score_i', 'score_s',
+                             'score_c', 'max_score'])
+        && isScore(d.score_d, 0, 100)
+        && isScore(d.score_i, 0, 100)
+        && isScore(d.score_s, 0, 100)
+        && isScore(d.score_c, 0, 100)
+        && isScore(d.max_score, 1, 100);
+    }
+
+    function isPersonality(d) {
+      return d.test_type == 'personality'
+        && d.keys().hasOnly(['name', 'test_type', 'dominant_type', 'user_id',
+                             'created_at', 'pct_e', 'pct_s', 'pct_t', 'pct_j'])
+        && isScore(d.pct_e, 0, 100)
+        && isScore(d.pct_s, 0, 100)
+        && isScore(d.pct_t, 0, 100)
+        && isScore(d.pct_j, 0, 100);
+    }
+
+    function isValidResult(d, userId) {
+      return d.user_id == userId
+        && d.created_at == request.time
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 40
+        && d.dominant_type is string
+        && d.dominant_type.size() >= 1 && d.dominant_type.size() <= 12
+        && (isDisc(d) || isPersonality(d));
+    }
+
+    match /disc_users/{userId}/results/{resultId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId)
+        && isValidResult(request.resource.data, userId);
+      allow update, delete: if false;
+    }
+  }
+}

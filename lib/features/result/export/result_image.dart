@@ -43,3 +43,10 @@ Future<Uint8List> captureAsPng(GlobalKey boundaryKey) async {
     image.dispose();
   }
 }
+
+String formatResultDateTime(DateTime date) {
+  final hour = date.hour % 12 == 0 ? 12 : date.hour % 12;
+  final minute = date.minute.toString().padLeft(2, '0');
+  final period = date.hour < 12 ? 'am' : 'pm';
+  return '${formatResultDate(date)}, $hour:$minute $period';
+}

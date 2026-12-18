@@ -9,8 +9,11 @@ import '../../core/widgets/content_width.dart';
 import '../../data/models/disc_scores.dart';
 import '../../data/models/personality_scores.dart';
 import '../../data/models/quiz_content.dart';
+import '../../data/models/result_record.dart';
 import '../../data/models/test_kind.dart';
 import '../../data/repositories/question_repository.dart';
+import '../../data/repositories/user_name.dart';
+import '../history/save_result.dart';
 import '../result/disc_result_screen.dart';
 import '../result/personality/personality_result_screen.dart';
 import 'quiz_controller.dart';
@@ -85,24 +88,41 @@ class _QuizView extends ConsumerWidget {
     return leave ?? false;
   }
 
-  void _finish(BuildContext context, QuizState quiz) {
+  void _finish(BuildContext context, WidgetRef ref, QuizState quiz) {
     final questionCount = content.questions.length;
-    final Widget result = switch (kind) {
-      TestKind.disc => DiscResultScreen(
+    final saved = ref.read(userNameProvider);
+    final name = saved.isEmpty ? 'Guest' : saved;
+    final record = switch (kind) {
+      TestKind.disc => ResultRecord.disc(
+        name: name,
         scores: DiscScores.fromAnswers(content.questions, quiz.answers),
         maxScore: DiscScores.maxScoreFor(content),
-        questionCount: questionCount,
       ),
-      TestKind.personality => PersonalityResultScreen(
+      TestKind.personality => ResultRecord.personality(
+        name: name,
         scores: PersonalityScores.fromAnswers(
           content.questions,
           quiz.answers,
           content.scale,
         ),
+      ),
+    };
+    final Widget result = switch (kind) {
+      TestKind.disc => DiscResultScreen(
+        record: record,
+        questionCount: questionCount,
+      ),
+      TestKind.personality => PersonalityResultScreen(
+        record: record,
         questionCount: questionCount,
       ),
     };
 
+    saveResult(
+      ProviderScope.containerOf(context, listen: false),
+      ScaffoldMessenger.of(context),
+      record,
+    );
     Navigator.of(context)
         .pushReplacement(MaterialPageRoute<void>(builder: (_) => result));
   }
@@ -183,7 +203,7 @@ class _QuizView extends ConsumerWidget {
                     onPressed: selected == null
                         ? null
                         : isLast
-                        ? () => _finish(context, quiz)
+                        ? () => _finish(context, ref, quiz)
                         : () => controller.next(total),
                     iconAlignment: IconAlignment.end,
                     icon: Icon(

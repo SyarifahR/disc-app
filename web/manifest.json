@@ -1,11 +1,11 @@
 {
-    "name": "disc_app",
-    "short_name": "disc_app",
+    "name": "Work Style Quizzes",
+    "short_name": "Work Style",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Two short quizzes about your work style and personality type.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

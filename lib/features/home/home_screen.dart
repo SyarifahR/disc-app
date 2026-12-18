@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,11 +16,56 @@ import '../../core/widgets/info_note.dart';
 import '../../data/models/disc_type.dart';
 import '../../data/models/personality_scores.dart';
 import '../../data/models/test_kind.dart';
+import '../../data/repositories/user_name.dart';
+import '../history/history_screen.dart';
 import '../quiz/test_intro_screen.dart';
 import '../quiz/test_kind_ui.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  late final TextEditingController _name = TextEditingController(
+    text: ref.read(userNameProvider),
+  );
+  final FocusNode _nameFocus = FocusNode();
+  bool _showNameError = false;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _nameFocus.dispose();
+    super.dispose();
+  }
+
+  void _onNameChanged(String value) {
+    ref.read(userNameProvider.notifier).save(value);
+    if (_showNameError && UserNameController.clean(value).isNotEmpty) {
+      setState(() => _showNameError = false);
+    }
+  }
+
+  void _open(TestKind kind) {
+    if (UserNameController.clean(_name.text).isEmpty) {
+      setState(() => _showNameError = true);
+      _nameFocus.requestFocus();
+      return;
+    }
+    FocusScope.of(context).unfocus();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => TestIntroScreen(kind: kind)),
+    );
+  }
+
+  void _openHistory() {
+    FocusScope.of(context).unfocus();
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const HistoryScreen()));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -39,13 +86,46 @@ class HomeScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Text("What's your name?", style: AppTextStyles.h3),
+                    const SizedBox(height: AppSpacing.sm),
+                    TextField(
+                      controller: _name,
+                      focusNode: _nameFocus,
+                      onChanged: _onNameChanged,
+                      onSubmitted: (_) => _nameFocus.unfocus(),
+                      textCapitalization: TextCapitalization.words,
+                      textInputAction: TextInputAction.done,
+                      autofillHints: const [AutofillHints.name],
+                      inputFormatters: [
+                        LengthLimitingTextInputFormatter(
+                          UserNameController.maxLength,
+                        ),
+                      ],
+                      decoration: InputDecoration(
+                        hintText: 'Your first name',
+                        prefixIcon: const Icon(Symbols.person_rounded),
+                        errorText: _showNameError
+                            ? 'Please enter your name to start a quiz.'
+                            : null,
+                        helperText: 'Shown with your saved results.',
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
                     Text('Choose a quiz', style: AppTextStyles.h2),
                     const SizedBox(height: AppSpacing.md),
                     for (final kind in TestKind.values) ...[
-                      _TestCard(kind: kind),
+                      _TestCard(kind: kind, onTap: () => _open(kind)),
                       const SizedBox(height: AppSpacing.cardGap),
                     ],
-                    const SizedBox(height: AppSpacing.sm),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: _openHistory,
+                        icon: const Icon(Symbols.history_rounded),
+                        label: const Text('View past results'),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
                     const InfoNote(text: AppStrings.selfReflectionNote),
                   ],
                 ),
@@ -59,9 +139,10 @@ class HomeScreen extends StatelessWidget {
 }
 
 class _TestCard extends StatelessWidget {
-  const _TestCard({required this.kind});
+  const _TestCard({required this.kind, required this.onTap});
 
   final TestKind kind;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -77,11 +158,7 @@ class _TestCard extends StatelessWidget {
           type: MaterialType.transparency,
           child: InkWell(
             borderRadius: radius,
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => TestIntroScreen(kind: kind),
-              ),
-            ),
+            onTap: onTap,
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.cardPadding),
               child: Row(

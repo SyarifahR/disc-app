@@ -10,11 +10,11 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/content_width.dart';
 import '../../core/widgets/gradient_header.dart';
 import '../../core/widgets/info_note.dart';
-import '../../data/models/disc_scores.dart';
+import '../../data/models/result_record.dart';
 import '../../data/models/test_kind.dart';
-import '../quiz/quiz_screen.dart';
 import 'style_profiles.dart';
 import 'widgets/main_style_card.dart';
+import 'widgets/result_actions.dart';
 import 'widgets/result_share_card.dart';
 import 'widgets/save_result_sheet.dart';
 import 'widgets/score_chart.dart';
@@ -23,17 +23,19 @@ import 'widgets/tips_card.dart';
 class DiscResultScreen extends StatelessWidget {
   const DiscResultScreen({
     super.key,
-    required this.scores,
-    required this.maxScore,
-    required this.questionCount,
+    required this.record,
+    this.questionCount,
+    this.fromHistory = false,
   });
 
-  final DiscScores scores;
-  final int maxScore;
-  final int questionCount;
+  final ResultRecord record;
+  final int? questionCount;
+  final bool fromHistory;
 
   @override
   Widget build(BuildContext context) {
+    final scores = record.discScores!;
+    final maxScore = record.maxScore!;
     final profile = scores.profile;
     final style = StyleProfiles.forProfile(profile);
 
@@ -43,7 +45,12 @@ class DiscResultScreen extends StatelessWidget {
           GradientHeader(
             icon: Symbols.insights_rounded,
             title: 'Your DISC result',
-            subtitle: 'Based on your answers to all $questionCount questions.',
+            subtitle: resultSubtitle(
+              name: record.name,
+              createdAt: record.createdAt,
+              fromHistory: fromHistory,
+              questionCount: questionCount,
+            ),
           ),
           Expanded(
             child: SingleChildScrollView(
@@ -86,55 +93,17 @@ class DiscResultScreen extends StatelessWidget {
           ),
         ],
       ),
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.all(AppSpacing.screenPadding),
-        child: ContentWidth(
-          child: Row(
-            children: [
-              Tooltip(
-                message: 'Save as image',
-                child: OutlinedButton(
-                  onPressed: () => showSaveResultSheet(
-                    context,
-                    cardBuilder: (date) => ResultShareCard(
-                      scores: scores,
-                      maxScore: maxScore,
-                      date: date,
-                    ),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    padding: EdgeInsets.zero,
-                    minimumSize: const Size.square(AppSizes.buttonHeight),
-                  ),
-                  child: const Icon(
-                    Symbols.download_rounded,
-                    semanticLabel: 'Save as image',
-                  ),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () => Navigator.of(context).pushReplacement(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const QuizScreen(kind: TestKind.disc),
-                    ),
-                  ),
-                  icon: const Icon(Symbols.refresh_rounded),
-                  label: const Text('Retake'),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: () =>
-                      Navigator.of(context).popUntil((route) => route.isFirst),
-                  iconAlignment: IconAlignment.end,
-                  icon: const Icon(Symbols.check_rounded),
-                  label: const Text('Done'),
-                ),
-              ),
-            ],
+      bottomNavigationBar: ResultActions(
+        kind: TestKind.disc,
+        fromHistory: fromHistory,
+        onSave: () => showSaveResultSheet(
+          context,
+          date: record.createdAt,
+          cardBuilder: (date) => ResultShareCard(
+            scores: scores,
+            maxScore: maxScore,
+            date: date,
+            name: record.name,
           ),
         ),
       ),

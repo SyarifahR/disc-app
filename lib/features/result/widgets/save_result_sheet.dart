@@ -12,13 +12,17 @@ Future<void> showSaveResultSheet(
   BuildContext context, {
   required Widget Function(DateTime date) cardBuilder,
   String filePrefix = 'disc-result',
+  DateTime? date,
 }) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (_) =>
-        SaveResultSheet(cardBuilder: cardBuilder, filePrefix: filePrefix),
+    builder: (_) => SaveResultSheet(
+      cardBuilder: cardBuilder,
+      filePrefix: filePrefix,
+      date: date,
+    ),
   );
 }
 
@@ -27,10 +31,12 @@ class SaveResultSheet extends StatefulWidget {
     super.key,
     required this.cardBuilder,
     this.filePrefix = 'disc-result',
+    this.date,
   });
 
   final Widget Function(DateTime date) cardBuilder;
   final String filePrefix;
+  final DateTime? date;
 
   @override
   State<SaveResultSheet> createState() => _SaveResultSheetState();
@@ -38,7 +44,7 @@ class SaveResultSheet extends StatefulWidget {
 
 class _SaveResultSheetState extends State<SaveResultSheet> {
   final GlobalKey _cardKey = GlobalKey();
-  final DateTime _date = DateTime.now();
+  late final DateTime _date = widget.date ?? DateTime.now();
   bool _busy = false;
 
   Future<void> _save() async {

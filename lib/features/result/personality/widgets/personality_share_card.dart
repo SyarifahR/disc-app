@@ -12,10 +12,12 @@ class PersonalityShareCard extends StatelessWidget {
     super.key,
     required this.scores,
     required this.date,
+    this.name,
   });
 
   final PersonalityScores scores;
   final DateTime date;
+  final String? name;
 
   @override
   Widget build(BuildContext context) {
@@ -23,6 +25,7 @@ class PersonalityShareCard extends StatelessWidget {
       icon: Symbols.fingerprint_rounded,
       title: 'My personality type',
       date: date,
+      name: name,
       children: [
         TypeCard(code: scores.code),
         AppCard(child: PreferenceBars(scores: scores)),

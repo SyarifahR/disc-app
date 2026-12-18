@@ -14,6 +14,7 @@ class ResultShareCard extends StatelessWidget {
     required this.scores,
     required this.maxScore,
     required this.date,
+    this.name,
   });
 
   static const double chartHeight = 150;
@@ -21,6 +22,7 @@ class ResultShareCard extends StatelessWidget {
   final DiscScores scores;
   final int maxScore;
   final DateTime date;
+  final String? name;
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +30,7 @@ class ResultShareCard extends StatelessWidget {
       icon: Symbols.psychology_rounded,
       title: 'My DISC work style',
       date: date,
+      name: name,
       children: [
         MainStyleCard(profile: scores.profile),
         AppCard(

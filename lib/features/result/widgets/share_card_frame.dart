@@ -14,6 +14,7 @@ class ShareCardFrame extends StatelessWidget {
     required this.title,
     required this.date,
     required this.children,
+    this.name,
   });
 
   static const double width = 360;
@@ -22,6 +23,7 @@ class ShareCardFrame extends StatelessWidget {
   final String title;
   final DateTime date;
   final List<Widget> children;
+  final String? name;
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +62,9 @@ class ShareCardFrame extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          formatResultDate(date),
+                          name == null
+                              ? formatResultDate(date)
+                              : '$name · ${formatResultDate(date)}',
                           style: AppTextStyles.caption.copyWith(color: subtle),
                         ),
                       ],

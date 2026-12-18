@@ -4,12 +4,14 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:disc_app/core/constants/app_strings.dart';
 import 'package:disc_app/data/models/disc_type.dart';
 import 'package:disc_app/data/models/quiz_content.dart';
 import 'package:disc_app/data/models/test_kind.dart';
+import 'package:disc_app/data/repositories/preferences.dart';
 import 'package:disc_app/data/repositories/question_repository.dart';
 import 'package:disc_app/features/result/personality/type_profiles.dart';
 import 'package:disc_app/features/result/style_profiles.dart';
@@ -34,13 +36,19 @@ void main() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
 
-  Future<void> pumpApp(WidgetTester tester) async {
+  Future<void> pumpApp(
+    WidgetTester tester, {
+    Map<String, Object> prefs = const {'user_name': 'Aisyah'},
+  }) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues(prefs);
+    final instance = await SharedPreferences.getInstance();
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          sharedPreferencesProvider.overrideWithValue(instance),
           questionRepositoryProvider.overrideWithValue(
             const FileQuestionRepository(),
           ),
@@ -245,5 +253,99 @@ void main() {
     await tester.tap(find.text('Leave'));
     await tester.pumpAndSettle();
     expect(find.text('Discover your work style'), findsOneWidget);
+  });
+
+  testWidgets('A quiz cannot start without a name, and the name is kept', (
+    tester,
+  ) async {
+    await pumpApp(tester, prefs: const {});
+
+    await tester.tap(find.bySemanticsLabel('Open DISC work style'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Please enter your name to start a quiz.'),
+      findsOneWidget,
+    );
+    expect(find.text('What is DISC?'), findsNothing);
+
+    await tester.enterText(find.byType(TextField), '  Nur   Aisyah ');
+    await tester.pumpAndSettle();
+    expect(find.text('Please enter your name to start a quiz.'), findsNothing);
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('user_name'), 'Nur Aisyah');
+
+    await tester.tap(find.bySemanticsLabel('Open DISC work style'));
+    await tester.pumpAndSettle();
+    expect(find.text('What is DISC?'), findsOneWidget);
+  });
+
+  testWidgets('A saved name is filled in on Home', (tester) async {
+    await pumpApp(tester);
+
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.controller!.text, 'Aisyah');
+  });
+
+  testWidgets('History is empty before any quiz', (tester) async {
+    await pumpApp(tester);
+    await tester.ensureVisible(find.text('View past results'));
+    await tester.tap(find.text('View past results'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Your past results'), findsOneWidget);
+    expect(find.text('No results yet'), findsOneWidget);
+  });
+
+  testWidgets('Finished quizzes appear in History with name and type', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+
+    await openQuiz(tester, TestKind.disc);
+    await answerAll(
+      tester,
+      disc,
+      (q) => q.key == 'S' ? 'Very much like me' : 'A little like me',
+    );
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+
+    const leanTo = {'I', 'N', 'F', 'J'};
+    await openQuiz(tester, TestKind.personality);
+    await answerAll(
+      tester,
+      personality,
+      (q) => leanTo.contains(q.key) ? 'Very much like me' : 'Not like me',
+    );
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('View past results'));
+    await tester.tap(find.text('View past results'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Aisyah'), findsNWidgets(2));
+    expect(find.text('DISC work style · Steadiness'), findsOneWidget);
+    final infjTitle = TypeProfiles.forCode('INFJ').title;
+    expect(find.text('Personality type · $infjTitle'), findsOneWidget);
+
+    final personalityTop = tester.getTopLeft(
+      find.text('Personality type · $infjTitle'),
+    );
+    final discTop = tester.getTopLeft(
+      find.text('DISC work style · Steadiness'),
+    );
+    expect(personalityTop.dy, lessThan(discTop.dy));
+
+    await tester.tap(find.text('DISC work style · Steadiness'));
+    await tester.pumpAndSettle();
+    expect(find.text('Your DISC result'), findsOneWidget);
+    expect(find.textContaining('Aisyah · '), findsOneWidget);
+    expect(find.text('Retake'), findsNothing);
+
+    await tester.tap(find.text('Back to history'));
+    await tester.pumpAndSettle();
+    expect(find.text('Your past results'), findsOneWidget);
   });
 }
