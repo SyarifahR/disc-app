@@ -7,7 +7,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:disc_app/core/constants/app_strings.dart';
+import 'package:disc_app/data/models/disc_type.dart';
 import 'package:disc_app/data/models/quiz_content.dart';
+import 'package:disc_app/features/result/style_profiles.dart';
 import 'package:disc_app/data/repositories/question_repository.dart';
 import 'package:disc_app/main.dart';
 
@@ -91,26 +93,65 @@ void main() {
     expect(onPressedOf(tester, 'Next'), isNotNull);
   });
 
-  testWidgets('Finishing all 24 questions shows the scores', (tester) async {
-    await pumpApp(tester);
-    await openQuiz(tester);
-
-    for (var i = 0; i < 23; i++) {
-      await tester.tap(find.text('Very much like me'));
+  Future<void> answerAll(
+    WidgetTester tester,
+    String Function(Question question) labelFor,
+  ) async {
+    for (final (index, question) in content.questions.indexed) {
+      await tester.tap(find.text(labelFor(question)));
       await tester.pump();
-      await tester.tap(find.text('Next'));
+      final isLast = index == content.questions.length - 1;
+      await tester.tap(find.text(isLast ? 'Finish' : 'Next'));
       await tester.pumpAndSettle();
     }
+  }
 
-    expect(find.text('Question 24 of 24'), findsOneWidget);
-    await tester.tap(find.text('Very much like me'));
-    await tester.pump();
-    await tester.tap(find.text('Finish'));
+  testWidgets('Finishing the quiz shows the main style and tips', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await openQuiz(tester);
+    await answerAll(
+      tester,
+      (q) => q.type == DiscType.s ? 'Very much like me' : 'A little like me',
+    );
+
+    expect(find.text('Your DISC result'), findsOneWidget);
+    expect(find.text('Your main style'), findsOneWidget);
+    expect(find.text('Steadiness'), findsOneWidget);
+    expect(find.textContaining('with strong'), findsNothing);
+    expect(
+      find.text(StyleProfiles.byType[DiscType.s]!.tips.first),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byTooltip('Save as image'));
     await tester.pumpAndSettle();
+    expect(find.text('Save your result'), findsOneWidget);
+    expect(find.text('My DISC work style'), findsOneWidget);
+    expect(find.text('Share or save'), findsOneWidget);
+    await tester.tapAt(const Offset(20, 20));
+    await tester.pumpAndSettle();
+    expect(find.text('Save your result'), findsNothing);
 
-    expect(find.text('Quiz complete'), findsOneWidget);
-    expect(find.textContaining('D 30'), findsOneWidget);
-    expect(find.textContaining('C 30'), findsOneWidget);
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(find.text('Discover your work style'), findsOneWidget);
+  });
+
+  testWidgets('Equal answers show a balanced result and Retake restarts', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await openQuiz(tester);
+    await answerAll(tester, (_) => 'Very much like me');
+
+    expect(find.text('A balanced mix'), findsOneWidget);
+
+    await tester.tap(find.text('Retake'));
+    await tester.pumpAndSettle();
+    expect(find.text('Question 1 of 24'), findsOneWidget);
+    expect(onPressedOf(tester, 'Next'), isNull);
   });
 
   testWidgets('Leaving after answering asks for confirmation', (tester) async {

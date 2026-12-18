@@ -1,6 +1,29 @@
 import 'disc_type.dart';
 import 'quiz_content.dart';
 
+class DiscProfile {
+  const DiscProfile._({this.primary, this.secondary});
+
+  const DiscProfile.balanced() : this._();
+
+  const DiscProfile.single(DiscType type) : this._(primary: type);
+
+  const DiscProfile.blend(DiscType primary, DiscType secondary)
+    : this._(primary: primary, secondary: secondary);
+
+  final DiscType? primary;
+  final DiscType? secondary;
+
+  bool get isBalanced => primary == null;
+
+  String get code {
+    final main = primary;
+    if (main == null) return 'Balanced';
+    final second = secondary;
+    return second == null ? main.letter : '${main.letter}/${second.letter}';
+  }
+}
+
 class DiscScores {
   const DiscScores(this.values);
 
@@ -18,15 +41,38 @@ class DiscScores {
     return DiscScores(totals);
   }
 
+  static const int blendMargin = 2;
+
   final Map<DiscType, int> values;
 
   int operator [](DiscType type) => values[type] ?? 0;
 
+  List<DiscType> get ranked {
+    final types = [...DiscType.values];
+    types.sort((a, b) {
+      final byScore = this[b].compareTo(this[a]);
+      return byScore != 0 ? byScore : a.index.compareTo(b.index);
+    });
+    return types;
+  }
+
   List<DiscType> get highest {
-    final top = values.values.reduce((a, b) => a > b ? a : b);
+    final order = ranked;
     return [
-      for (final type in DiscType.values)
-        if (this[type] == top) type,
+      for (final type in order)
+        if (this[type] == this[order.first]) type,
     ];
+  }
+
+  DiscProfile get profile {
+    final order = ranked;
+    final top = this[order.first];
+    if (top - this[order.last] <= blendMargin) {
+      return const DiscProfile.balanced();
+    }
+    if (top - this[order[1]] <= blendMargin) {
+      return DiscProfile.blend(order[0], order[1]);
+    }
+    return DiscProfile.single(order.first);
   }
 }

@@ -10,6 +10,7 @@ import '../../data/models/disc_scores.dart';
 import '../../data/models/disc_type.dart';
 import '../../data/models/quiz_content.dart';
 import '../../data/repositories/question_repository.dart';
+import '../result/result_screen.dart';
 import 'quiz_controller.dart';
 import 'widgets/answer_option.dart';
 
@@ -79,23 +80,21 @@ class _QuizView extends ConsumerWidget {
     return leave ?? false;
   }
 
-  Future<void> _finish(BuildContext context, QuizState quiz) async {
+  void _finish(BuildContext context, QuizState quiz) {
     final scores = DiscScores.fromAnswers(content.questions, quiz.answers);
-    await showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text('Quiz complete', style: AppTextStyles.h3),
-        content: Text(
-          '${[for (final type in DiscType.values) '${type.letter} ${scores[type]}'].join('  ·  ')}'
-          '\n\nThe Result screen is coming next.',
-          style: AppTextStyles.bodySmall,
+    final maxScore = [
+      for (final type in DiscType.values)
+        content.questions.where((q) => q.type == type).length *
+            content.scale.max,
+    ].reduce((a, b) => a > b ? a : b);
+
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(
+        builder: (_) => ResultScreen(
+          scores: scores,
+          maxScore: maxScore,
+          questionCount: content.questions.length,
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('OK'),
-          ),
-        ],
       ),
     );
   }
