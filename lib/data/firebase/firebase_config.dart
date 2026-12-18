@@ -16,17 +16,35 @@ abstract final class FirebaseConfig {
   static const String _androidAppId = String.fromEnvironment(
     'FIREBASE_ANDROID_APP_ID',
   );
+  static const String _iosApiKey = String.fromEnvironment(
+    'FIREBASE_IOS_API_KEY',
+  );
+  static const String _iosAppId = String.fromEnvironment('FIREBASE_IOS_APP_ID');
+  static const String iosBundleId = 'my.norsyarifah.discApp';
 
   static bool get _isAndroid =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
-  static String get _appId => _isAndroid ? _androidAppId : _webAppId;
+  static bool get _isIos =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 
-  static String get _key =>
-      _isAndroid && _androidApiKey.isNotEmpty ? _androidApiKey : _apiKey;
+  static String get _appId => _isAndroid
+      ? _androidAppId
+      : _isIos
+      ? _iosAppId
+      : _webAppId;
+
+  static String get _key {
+    final platformKey = _isAndroid
+        ? _androidApiKey
+        : _isIos
+        ? _iosApiKey
+        : '';
+    return platformKey.isNotEmpty ? platformKey : _apiKey;
+  }
 
   static bool get isConfigured =>
-      (kIsWeb || _isAndroid) &&
+      (kIsWeb || _isAndroid || _isIos) &&
       _key.isNotEmpty &&
       _projectId.isNotEmpty &&
       _senderId.isNotEmpty &&
@@ -39,5 +57,6 @@ abstract final class FirebaseConfig {
     projectId: _projectId,
     authDomain: kIsWeb ? '$_projectId.firebaseapp.com' : null,
     storageBucket: '$_projectId.firebasestorage.app',
+    iosBundleId: _isIos ? iosBundleId : null,
   );
 }

@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -47,6 +46,12 @@ class _SaveResultSheetState extends State<SaveResultSheet> {
   late final DateTime _date = widget.date ?? DateTime.now();
   bool _busy = false;
 
+  Rect? _sheetRect() {
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return null;
+    return box.localToGlobal(Offset.zero) & box.size;
+  }
+
   Future<void> _save() async {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
@@ -56,6 +61,7 @@ class _SaveResultSheetState extends State<SaveResultSheet> {
       final outcome = await saveResultImage(
         bytes,
         resultFileName(_date, prefix: widget.filePrefix),
+        origin: _sheetRect(),
       );
       if (outcome == SaveOutcome.dismissed) return;
       navigator.pop();
@@ -94,7 +100,7 @@ class _SaveResultSheetState extends State<SaveResultSheet> {
             Text('Save your result', style: AppTextStyles.h3),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              kIsWeb
+              !usesShareSheet
                   ? 'Download this picture of your result as a PNG file.'
                   : 'Save this picture to your phone or share it.',
               style: AppTextStyles.bodySmall.copyWith(
@@ -131,9 +137,11 @@ class _SaveResultSheetState extends State<SaveResultSheet> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : Icon(
-                      kIsWeb ? Symbols.download_rounded : Symbols.share_rounded,
+                      usesShareSheet
+                          ? Symbols.share_rounded
+                          : Symbols.download_rounded,
                     ),
-              label: Text(kIsWeb ? 'Download image' : 'Share or save'),
+              label: Text(usesShareSheet ? 'Share or save' : 'Download image'),
             ),
           ],
         ),
