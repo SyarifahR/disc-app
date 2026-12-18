@@ -81,6 +81,10 @@ flutter build apk --release --split-per-abi --dart-define-from-file=env.json
 
 Building the iOS app needs a Mac with Xcode.
 
+### Deploy the web app
+
+The web app is deployed on Vercel from this repository. [`vercel.json`](vercel.json) runs [`tool/vercel_build.sh`](tool/vercel_build.sh), which installs Flutter, writes `env.json` from the project's environment variables (the same keys as `env.example.json`) and builds `build/web`.
+
 ### Tests
 
 ```bash
@@ -100,6 +104,7 @@ lib/
     history/  saved results
 assets/tests/ quiz questions (JSON)
 firebase/     Firestore security rules
+tool/         Vercel build script
 ```
 
 ## Author
