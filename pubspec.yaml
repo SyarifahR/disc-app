@@ -15,6 +15,7 @@ dependencies:
   cupertino_icons: ^1.0.8
   google_fonts: ^9.0.0
   material_symbols_icons: ^4.2960.0
+  flutter_riverpod: ^3.5.0
 
 dev_dependencies:
   flutter_test:

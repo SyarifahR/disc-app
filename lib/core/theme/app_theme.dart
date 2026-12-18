@@ -92,18 +92,25 @@ abstract final class AppTheme {
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          backgroundColor: AppColors.surface,
-          foregroundColor: AppColors.primary,
-          side: const BorderSide(
-            color: AppColors.primary,
-            width: AppSizes.borderWidth,
-          ),
-          minimumSize: _buttonSize,
-          shape: _buttonShape,
-          textStyle: AppTextStyles.button,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-        ),
+        style:
+            OutlinedButton.styleFrom(
+              backgroundColor: AppColors.surface,
+              foregroundColor: AppColors.primary,
+              disabledForegroundColor: AppColors.textSecondary,
+              minimumSize: _buttonSize,
+              shape: _buttonShape,
+              textStyle: AppTextStyles.button,
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+            ).copyWith(
+              side: WidgetStateProperty.resolveWith(
+                (states) => BorderSide(
+                  color: states.contains(WidgetState.disabled)
+                      ? AppColors.border
+                      : AppColors.primary,
+                  width: AppSizes.borderWidth,
+                ),
+              ),
+            ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(

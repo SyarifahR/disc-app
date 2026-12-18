@@ -1,62 +1,25 @@
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../core/theme/disc_type_colors.dart';
 import '../../core/widgets/accent_card.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/content_width.dart';
 import '../../core/widgets/gradient_header.dart';
+import '../../core/widgets/info_note.dart';
+import '../../data/models/disc_type.dart';
+import 'quiz_screen.dart';
 
 class IntroScreen extends StatelessWidget {
   const IntroScreen({super.key});
 
-  static const List<_DiscType> _types = [
-    _DiscType(
-      letter: 'D',
-      name: 'Dominance',
-      description:
-          'Direct and decisive. Likes clear goals, quick results '
-          'and taking charge.',
-      color: AppColors.typeD,
-      onColor: AppColors.textOnPrimary,
-    ),
-    _DiscType(
-      letter: 'I',
-      name: 'Influence',
-      description:
-          'Outgoing and upbeat. Enjoys working with people, '
-          'sharing ideas and building energy.',
-      color: AppColors.typeI,
-      onColor: AppColors.textPrimary,
-    ),
-    _DiscType(
-      letter: 'S',
-      name: 'Steadiness',
-      description:
-          'Calm and dependable. Values teamwork, consistency '
-          'and supporting others.',
-      color: AppColors.typeS,
-      onColor: AppColors.textPrimary,
-    ),
-    _DiscType(
-      letter: 'C',
-      name: 'Conscientiousness',
-      description:
-          'Careful and precise. Focuses on accuracy, quality '
-          'and doing things right.',
-      color: AppColors.typeC,
-      onColor: AppColors.textOnPrimary,
-    ),
-  ];
-
   void _start(BuildContext context) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(content: Text('The quiz screen is coming next.')),
-      );
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const QuizScreen()));
   }
 
   @override
@@ -86,7 +49,7 @@ class IntroScreen extends StatelessWidget {
                             'Pick the answer that sounds most like you at '
                             'work. There are no right or wrong answers.',
                       ),
-                      const SizedBox(height: AppSpacing.xl),
+                      const SizedBox(height: AppSpacing.lg),
                       Text('What is DISC?', style: AppTextStyles.h2),
                       const SizedBox(height: AppSpacing.sm),
                       Text(
@@ -98,22 +61,9 @@ class IntroScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: AppSpacing.md),
-                      AppCard(
-                        child: Column(
-                          children: [
-                            for (final (index, type) in _types.indexed) ...[
-                              if (index > 0)
-                                const Padding(
-                                  padding: EdgeInsets.symmetric(
-                                    vertical: AppSpacing.md,
-                                  ),
-                                  child: Divider(),
-                                ),
-                              _DiscTypeRow(type: type),
-                            ],
-                          ],
-                        ),
-                      ),
+                      const _DiscTypeGrid(),
+                      const SizedBox(height: AppSpacing.lg),
+                      const InfoNote(text: AppStrings.selfReflectionNote),
                     ],
                   ),
                 ),
@@ -140,62 +90,71 @@ class IntroScreen extends StatelessWidget {
   }
 }
 
-class _DiscType {
-  const _DiscType({
-    required this.letter,
-    required this.name,
-    required this.description,
-    required this.color,
-    required this.onColor,
-  });
-
-  final String letter;
-  final String name;
-  final String description;
-  final Color color;
-  final Color onColor;
-}
-
-class _DiscTypeRow extends StatelessWidget {
-  const _DiscTypeRow({required this.type});
-
-  final _DiscType type;
+class _DiscTypeGrid extends StatelessWidget {
+  const _DiscTypeGrid();
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    const types = DiscType.values;
+    return Column(
       children: [
-        Container(
-          width: AppSizes.minTapTarget,
-          height: AppSizes.minTapTarget,
-          decoration: BoxDecoration(color: type.color, shape: BoxShape.circle),
-          alignment: Alignment.center,
-          child: Text(
-            type.letter,
-            style: AppTextStyles.h2.copyWith(
-              color: type.onColor,
-              fontWeight: FontWeight.w700,
+        for (var i = 0; i < types.length; i += 2) ...[
+          if (i > 0) const SizedBox(height: AppSpacing.cardGap),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: _DiscTypeTile(type: types[i])),
+                const SizedBox(width: AppSpacing.cardGap),
+                Expanded(child: _DiscTypeTile(type: types[i + 1])),
+              ],
             ),
           ),
-        ),
-        const SizedBox(width: AppSpacing.lg),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(type.name, style: AppTextStyles.h3),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                type.description,
-                style: AppTextStyles.bodySmall.copyWith(
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ],
-          ),
-        ),
+        ],
       ],
+    );
+  }
+}
+
+class _DiscTypeTile extends StatelessWidget {
+  const _DiscTypeTile({required this.type});
+
+  static const Map<DiscType, String> _keywords = {
+    DiscType.d: 'Direct, decisive, results-driven',
+    DiscType.i: 'Outgoing, upbeat, people-focused',
+    DiscType.s: 'Calm, patient, supportive',
+    DiscType.c: 'Careful, precise, quality-focused',
+  };
+
+  final DiscType type;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      color: type.color,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            type.letter,
+            style: AppTextStyles.h1.copyWith(color: type.onColor),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            type.label,
+            style: AppTextStyles.label.copyWith(
+              color: type.onColor,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            _keywords[type]!,
+            style: AppTextStyles.bodySmall.copyWith(color: type.onColor),
+          ),
+        ],
+      ),
     );
   }
 }

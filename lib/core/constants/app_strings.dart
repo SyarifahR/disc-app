@@ -1,0 +1,6 @@
+abstract final class AppStrings {
+  static const String selfReflectionNote =
+      'This quiz is for self-reflection and team conversations. It is not a '
+      'scientific assessment and should not be used for hiring or performance '
+      'decisions.';
+}
