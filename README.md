@@ -79,6 +79,8 @@ flutter build web --dart-define-from-file=env.json
 flutter build apk --release --split-per-abi --dart-define-from-file=env.json
 ```
 
+The release APK is signed with your own key when `android/key.properties` exists (copy `android/key.properties.example` and fill it in). Without it, release builds use the debug key. `key.properties` and keystore files are ignored by git.
+
 Building the iOS app needs a Mac with Xcode.
 
 ### Deploy the web app
