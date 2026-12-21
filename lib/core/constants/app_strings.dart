@@ -6,4 +6,7 @@ abstract final class AppStrings {
 
   static const String shortNote =
       'For self-reflection only. Not a scientific assessment.';
+
+  static const String copyright =
+      '© 2026 Syarifah Radzi. All rights reserved.';
 }

@@ -117,4 +117,4 @@ Built by **Syarifah Radzi**, Web & Mobile App Developer.
 
 © 2026 Syarifah Radzi. All rights reserved.
 
-This source code is shared publicly for portfolio review only. No licence is granted to copy, modify, distribute or use it, in whole or in part, without written permission.
+The code is public so you can read it, and run it on your own computer to try it, as part of my portfolio. Please ask before using it for anything else. See [LICENSE](LICENSE).

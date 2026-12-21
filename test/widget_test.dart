@@ -382,4 +382,12 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     expect(jsonDecode(prefs.getString('local_results')!), isEmpty);
   });
+
+  testWidgets('home shows the copyright line', (tester) async {
+    await pumpApp(tester);
+    expect(
+      find.text('© 2026 Syarifah Radzi. All rights reserved.'),
+      findsOneWidget,
+    );
+  });
 }
