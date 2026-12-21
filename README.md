@@ -4,7 +4,7 @@ A small Flutter app with two short quizzes about how you work: a **DISC work sty
 
 Built for Android, the web (including iPhone Safari) and iOS from one Flutter codebase.
 
-**[Try the live demo](https://disc.norsyarifah.my)** · **[Download the Android APK](../../releases/latest)**
+**[Try the live demo](https://disc.norsyarifah.my)** · Android app available on request
 
 ## Screenshots
 
